@@ -9,7 +9,7 @@
       content="Portfolio of Kunj Kachhadiya, a backend-focused software developer working with C#, ASP.NET Core and SQL Server, exploring AI/ML, Computer Vision and Data Engineering."
     />
     <meta name="author" content="Kunj Kachhadiya" />
-    <meta name="theme-color" content="#0d1110" />
+    <meta name="theme-color" content="#0d081e" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
     <meta property="og:type" content="website" />
@@ -36,8 +36,11 @@
 
     <script>
       document.documentElement.setAttribute('data-theme', 'dark')
+      document.documentElement.setAttribute('data-palette', 'purple')
       try {
         if (localStorage.getItem('portfolio-theme-v2') === 'light') document.documentElement.setAttribute('data-theme', 'light')
+        var palette = localStorage.getItem('portfolio-palette')
+        if (['purple', 'blue', 'gold', 'green'].includes(palette)) document.documentElement.setAttribute('data-palette', palette)
       } catch (e) {}
     </script>
   </head>

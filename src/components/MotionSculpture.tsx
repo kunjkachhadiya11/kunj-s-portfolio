@@ -1,3 +1,4 @@
+import { palettes, type Palette } from '../theme'
 import { useEffect, useRef, useState } from 'react'
 import { Pause, Play } from 'lucide-react'
 import { useReducedMotion } from 'framer-motion'
@@ -85,16 +86,16 @@ void main() {
   float strip = pow(max(0.0, 1.0 - abs(reflected.y * 0.82 + reflected.x * 0.33 - 0.26)), 18.0);
   float strip2 = pow(max(0.0, 1.0 - abs(reflected.y + reflected.x * 0.42 + 0.64)), 28.0);
   float groove = smoothstep(0.94, 1.0, cos(vUv.x * 6.283185 * 72.0));
-  vec3 color = vec3(0.37, 0.53, 0.18) * (0.19 + diffuse * 0.76);
-  color += vec3(0.78, 1.0, 0.48) * strip * 0.88;
-  color += vec3(0.65, 0.83, 0.92) * strip2 * 0.54;
-  color += vec3(0.92, 1.0, 0.78) * spec * 1.05;
-  color += vec3(0.27, 0.48, 0.12) * rim;
+  vec3 color = vec3(0.12, 0.30, 0.88) * (0.19 + diffuse * 0.76);
+  color += vec3(0.16, 0.89, 1.0) * strip * 0.88;
+  color += vec3(0.38, 0.60, 1.0) * strip2 * 0.54;
+  color += vec3(0.75, 0.94, 1.0) * spec * 1.05;
+  color += vec3(0.06, 0.32, 0.95) * rim;
   color *= 1.0 - groove * 0.13;
   gl_FragColor = vec4(color, 1.0);
 }`
 
-function createRenderer(canvas: HTMLCanvasElement) {
+function createRenderer(canvas: HTMLCanvasElement, palette: Palette) {
   const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false })
   if (!gl) return null
   function shader(type: number, source: string) {
@@ -109,7 +110,10 @@ function createRenderer(canvas: HTMLCanvasElement) {
     return result
   }
   const vertex = shader(gl.VERTEX_SHADER, vertexSource)
-  const fragment = shader(gl.FRAGMENT_SHADER, fragmentSource)
+  const colors = palettes.find((p) => p.id === palette)!.shader
+  const original = ['0.12, 0.30, 0.88', '0.16, 0.89, 1.0', '0.38, 0.60, 1.0', '0.75, 0.94, 1.0', '0.06, 0.32, 0.95']
+  const source = original.reduce((s, color, i) => s.replace('vec3(' + color + ')', 'vec3(' + colors[i] + ')'), fragmentSource)
+  const fragment = shader(gl.FRAGMENT_SHADER, source)
   const program = gl.createProgram()
   if (!vertex || !fragment || !program) return null
   gl.attachShader(program, vertex)
@@ -169,7 +173,7 @@ function createRenderer(canvas: HTMLCanvasElement) {
 }
 
 // A depth sorted 2D fallback keeps the artwork visible when WebGL is unavailable.
-function drawFallback(canvas: HTMLCanvasElement, x: number, y: number, z: number) {
+function drawFallback(canvas: HTMLCanvasElement, x: number, y: number, z: number, palette: Palette) {
   const ctx = canvas.getContext('2d')
   if (!ctx) return
   const size = canvas.width
@@ -188,20 +192,21 @@ function drawFallback(canvas: HTMLCanvasElement, x: number, y: number, z: number
   const segments = points.slice(0, -1).map((p, i) => ({ a: p, b: points[i + 1] }))
     .sort((a, b) => (a.a.z + a.b.z) - (b.a.z + b.b.z))
   ctx.lineCap = 'round'
+  const hues = { purple: [270, 190], blue: [222, 190], gold: [38, 48], green: [100, 165] }[palette]
   for (const { a, b } of segments) {
     ctx.beginPath()
     ctx.moveTo(a.x, a.y)
     ctx.lineTo(b.x, b.y)
     ctx.lineWidth = size * 0.04 / (1 - a.z / 10)
-    ctx.strokeStyle = 'hsl(83 52% ' + Math.round(36 + a.z * 4) + '%)'
+    ctx.strokeStyle = 'hsl(' + hues[0] + ' 78% ' + Math.round(36 + a.z * 4) + '%)'
     ctx.stroke()
     ctx.lineWidth = size * 0.012 / (1 - a.z / 10)
-    ctx.strokeStyle = 'hsl(78 60% ' + Math.round(65 + a.z * 3) + '%)'
+    ctx.strokeStyle = 'hsl(' + hues[1] + ' 90% ' + Math.round(65 + a.z * 3) + '%)'
     ctx.stroke()
   }
 }
 
-export default function MotionSculpture() {
+export default function MotionSculpture({ palette }: { palette: Palette }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const fallbackRef = useRef<HTMLCanvasElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
@@ -216,7 +221,7 @@ export default function MotionSculpture() {
     const fallback = fallbackRef.current
     const stage = stageRef.current
     if (!canvas || !fallback || !stage) return
-    const renderer = createRenderer(canvas)
+    const renderer = createRenderer(canvas, palette)
     canvas.hidden = !renderer
     fallback.hidden = !!renderer
     let frame = 0
@@ -231,7 +236,7 @@ export default function MotionSculpture() {
       const y = -0.48 + rotation.current + tiltY
       const z = -0.32
       if (renderer) renderer.draw(x, y, z)
-      else drawFallback(fallback, x, y, z)
+      else drawFallback(fallback, x, y, z, palette)
     }
     const resize = () => {
       const rect = stage.getBoundingClientRect()
@@ -280,7 +285,7 @@ export default function MotionSculpture() {
       stage.removeEventListener('pointerleave', leave)
       renderer?.dispose()
     }
-  }, [reduce, playing])
+  }, [reduce, playing, palette])
 
   return (
     <div className="scene">

@@ -1,12 +1,14 @@
-import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react'
+import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { navLinks } from '../data/profile'
+import ThemePicker from './ThemePicker'
+import type { Mode, Palette } from '../theme'
 import { useActiveSection } from '../hooks/useActiveSection'
 
-interface Props { theme: 'light' | 'dark'; onToggleTheme: () => void }
+interface Props { mode: Mode; palette: Palette; onModeChange: (mode: Mode) => void; onPaletteChange: (palette: Palette) => void }
 const sectionIds = navLinks.map((link) => link.id)
 
-export default function Navbar({ theme, onToggleTheme }: Props) {
+export default function Navbar({ mode, palette, onModeChange, onPaletteChange }: Props) {
   const [open, setOpen] = useState(false)
   const progress = useRef<HTMLDivElement>(null)
   const active = useActiveSection(sectionIds)
@@ -44,10 +46,7 @@ export default function Navbar({ theme, onToggleTheme }: Props) {
             aria-current={active === link.id ? 'location' : undefined}>{link.label}</a></li>)}
         </ul>
         <div className="nav-actions">
-          <button type="button" className="theme-button" onClick={onToggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
-            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
+          <ThemePicker mode={mode} palette={palette} onModeChange={onModeChange} onPaletteChange={onPaletteChange} />
           <a className="nav-contact" href="#contact">Let's talk <ArrowUpRight size={16} aria-hidden /></a>
           <button type="button" className="menu-button" aria-expanded={open} aria-controls="mobile-menu"
             aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((value) => !value)}>

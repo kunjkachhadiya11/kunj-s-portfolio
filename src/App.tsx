@@ -13,7 +13,7 @@ import Projects from './sections/Projects'
 import Skills from './sections/Skills'
 
 export default function App() {
-  const { theme, toggle } = useTheme()
+  const { mode, setMode, palette, setPalette } = useTheme()
   useEffect(() => {
     const id = window.location.hash.slice(1)
     if (!id) return
@@ -22,9 +22,9 @@ export default function App() {
   }, [])
   return <>
     <a href="#projects" className="skip-link">Skip to content</a>
-    <Navbar theme={theme} onToggleTheme={toggle} />
+    <Navbar mode={mode} palette={palette} onModeChange={setMode} onPaletteChange={setPalette} />
     <main>
-      <Hero /><Projects /><About /><Experience /><Skills /><GithubShowcase /><Journey /><Interests /><Contact />
+      <Hero palette={palette} /><Projects /><About /><Experience /><Skills /><GithubShowcase /><Journey /><Interests /><Contact />
     </main>
     <Footer />
   </>

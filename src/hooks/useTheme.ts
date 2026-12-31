@@ -1,18 +1,18 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { palettes, type Mode, type Palette } from '../theme'
 
-type Theme = 'light' | 'dark'
-
-function readTheme(): Theme {
-  return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'
-}
-
-/** The portfolio opens in dark mode and remembers an explicit theme choice. */
 export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(readTheme)
+  const [mode, setMode] = useState<Mode>(() =>
+    document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
+  const [palette, setPalette] = useState<Palette>(() =>
+    palettes.find((p) => p.id === document.documentElement.dataset.palette)?.id ?? 'purple')
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme)
-    try { localStorage.setItem('portfolio-theme-v2', theme) } catch { /* Storage unavailable. */ }
-  }, [theme])
-  const toggle = useCallback(() => setTheme((value) => value === 'dark' ? 'light' : 'dark'), [])
-  return { theme, toggle }
+    document.documentElement.dataset.theme = mode
+    document.documentElement.dataset.palette = palette
+    try {
+      localStorage.setItem('portfolio-theme-v2', mode)
+      localStorage.setItem('portfolio-palette', palette)
+    } catch { /* Storage unavailable. */ }
+  }, [mode, palette])
+  return { mode, setMode, palette, setPalette }
 }

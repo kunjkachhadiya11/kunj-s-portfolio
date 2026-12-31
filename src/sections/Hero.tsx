@@ -1,3 +1,4 @@
+import type { Palette } from '../theme'
 import { ArrowDown, ArrowUpRight, Instagram, Mail } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { GithubIcon, LinkedinIcon } from '../components/Icons'
@@ -5,7 +6,7 @@ import MotionSculpture from '../components/MotionSculpture'
 import ResumeButton from '../components/ResumeButton'
 import { githubProfileUrl, profile } from '../data/profile'
 
-export default function Hero() {
+export default function Hero({ palette }: { palette: Palette }) {
   const reduce = useReducedMotion()
   const enter = (delay: number) => ({
     initial: reduce ? false : { opacity: 0, y: 20 },
@@ -36,7 +37,7 @@ export default function Hero() {
             <a href={profile.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram"><Instagram size={19} aria-hidden /></a>
           </motion.div>
         </div>
-        <MotionSculpture />
+        <MotionSculpture palette={palette} />
       </div>
       <div className="hero-footer">
         <a href="#projects" className="scroll-cue"><span className="scroll-icon"><ArrowDown size={15} aria-hidden /></span> Scroll to explore</a>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f7f3ea"/>
+  <rect x="0" y="0" width="16" height="630" fill="#1f4d3a"/>
+  <text x="80" y="270" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="84" font-weight="700" fill="#22262a">Kunj Kachhadiya</text>
+  <text x="80" y="345" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="42" fill="#1f4d3a">Software Developer</text>
+  <text x="80" y="405" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="30" fill="#6b7075">Backend Development  |  AI/ML  |  Data Engineering</text>
+  <rect x="80" y="450" width="120" height="6" rx="3" fill="#b87333"/>
+</svg>
